@@ -1,0 +1,512 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{max-width:680px;padding:1rem 0}
+.tabs{display:flex;gap:4px;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.5rem}
+.tab{padding:8px 14px;font-size:13px;cursor:pointer;border:none;background:transparent;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-0.5px;transition:all .15s}
+.tab.active{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary);font-weight:500}
+.tab:hover:not(.active){color:var(--color-text-primary)}
+.section{display:none}.section.active{display:block}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:12px}
+.card-title{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:120px}
+.field label{font-size:12px;color:var(--color-text-secondary)}
+.field input[type=time],.field input[type=number],.field input[type=date]{width:100%;padding:7px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:14px}
+.sleep-display{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px 12px;font-size:20px;font-weight:500;color:var(--color-text-primary);text-align:center;min-width:90px}
+.sleep-label{font-size:11px;color:var(--color-text-secondary);text-align:center;margin-top:2px}
+.mood-row{display:flex;align-items:center;gap:8px;margin-top:4px}
+.mood-val{font-size:20px;font-weight:500;min-width:32px;text-align:center}
+.mood-emoji{font-size:18px;min-width:24px;text-align:center}
+.btn{padding:8px 16px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-primary);font-size:13px;cursor:pointer;transition:all .15s}
+.btn:hover{background:var(--color-background-secondary)}
+.btn:active{transform:scale(0.98)}
+.btn-primary{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+.btn-primary:hover{opacity:.85}
+.btn-sm{padding:5px 10px;font-size:12px}
+.med-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.med-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);cursor:pointer;transition:all .15s;background:var(--color-background-primary)}
+.med-item.checked{background:var(--color-background-success);border-color:var(--color-border-success)}
+.med-item .chk{width:16px;height:16px;border:0.5px solid var(--color-border-secondary);border-radius:4px;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.med-item.checked .chk{background:var(--color-text-success);border-color:var(--color-text-success)}
+.med-chk-icon{display:none;font-size:11px;color:#fff}
+.med-item.checked .med-chk-icon{display:block}
+.med-name{font-size:13px;color:var(--color-text-primary)}
+.med-item.checked .med-name{color:var(--color-text-success)}
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;text-align:center}
+.metric-num{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.metric-lbl{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.chart-wrap{position:relative;width:100%}
+.chart-wrap.h220{height:220px}
+.chart-wrap.h160{height:160px}
+.add-row{display:flex;gap:8px;margin-top:8px}
+.add-row input{flex:1;padding:7px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:13px}
+.log-list{display:flex;flex-direction:column;gap:6px}
+.log-item{padding:10px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary)}
+.log-date{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
+.log-pills{display:flex;flex-wrap:wrap;gap:4px}
+.pill{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.mood-pos{background:#eaf3de;color:#3b6d11}.mood-neg{background:#fcebeb;color:#a32d2d}
+.range-ctrl{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.range-ctrl select{padding:5px 8px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:13px}
+.range-ctrl label{font-size:13px;color:var(--color-text-secondary)}
+.heatmap-wrap{overflow-x:auto}
+.heatmap-grid{display:flex;gap:3px;margin-top:6px}
+.heatmap-col{display:flex;flex-direction:column;gap:3px}
+.heatmap-cell{width:14px;height:14px;border-radius:2px;background:var(--color-background-secondary)}
+.heatmap-month-labels{display:flex;gap:0;font-size:10px;color:var(--color-text-secondary);margin-bottom:2px;overflow:hidden}
+.heatmap-day-labels{display:flex;flex-direction:column;gap:3px;margin-right:4px}
+.heatmap-day-label{font-size:9px;color:var(--color-text-secondary);height:14px;display:flex;align-items:center}
+.section-sub{font-size:11px;color:var(--color-text-secondary);margin-bottom:1rem}
+</style>
+
+<div class="app">
+<h2 class="sr-only">毎日の自己記録アプリ（長期対応版）</h2>
+<div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:1rem" id="todayLabel"></div>
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('record')"><i class="ti ti-pencil" aria-hidden="true"></i> 記録</button>
+  <button class="tab" onclick="switchTab('graph')"><i class="ti ti-chart-line" aria-hidden="true"></i> グラフ</button>
+  <button class="tab" onclick="switchTab('heatmap')"><i class="ti ti-calendar" aria-hidden="true"></i> 年間</button>
+  <button class="tab" onclick="switchTab('log')"><i class="ti ti-list" aria-hidden="true"></i> ログ</button>
+</div>
+
+<div class="section active" id="sec-record">
+  <div class="card">
+    <div class="card-title"><i class="ti ti-moon" aria-hidden="true"></i> 睡眠記録</div>
+    <div class="row">
+      <div class="field"><label>就寝時刻</label><input type="time" id="sleepTime"/></div>
+      <div class="field"><label>起床時刻</label><input type="time" id="wakeTime"/></div>
+      <div><div class="sleep-display" id="sleepDisplay">—</div><div class="sleep-label">睡眠時間</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-mood-smile" aria-hidden="true"></i> 気分</div>
+    <div class="mood-row">
+      <span style="font-size:12px;color:var(--color-text-secondary)">−5</span>
+      <input type="range" min="-5" max="5" step="1" value="0" id="moodSlider" oninput="updateMood()" style="flex:1"/>
+      <span style="font-size:12px;color:var(--color-text-secondary)">+5</span>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px">
+      <span class="mood-emoji" id="moodEmoji">😐</span>
+      <span class="mood-val" id="moodVal">0</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-run" aria-hidden="true"></i> 活動数</div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="btn" onclick="changeAct(-1)" style="font-size:18px;padding:6px 14px">−</button>
+      <div style="flex:1;text-align:center;font-size:36px;font-weight:500;color:var(--color-text-primary)" id="actCount">0</div>
+      <button class="btn" onclick="changeAct(1)" style="font-size:18px;padding:6px 14px">+</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-pill" aria-hidden="true"></i> 服薬チェック</div>
+    <div class="med-grid" id="medGrid"></div>
+    <div class="add-row">
+      <input type="text" id="newMedInput" placeholder="薬の名前を追加…" onkeydown="if(event.key==='Enter')addMed()"/>
+      <button class="btn" onclick="addMed()"><i class="ti ti-plus" aria-hidden="true"></i></button>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;gap:8px">
+    <button class="btn" onclick="resetForm()">リセット</button>
+    <button class="btn btn-primary" onclick="saveRecord()">保存する</button>
+  </div>
+  <div id="saveMsg" style="text-align:right;font-size:12px;color:var(--color-text-success);margin-top:6px;opacity:0;transition:opacity .3s"></div>
+</div>
+
+<div class="section" id="sec-graph">
+  <div class="range-ctrl">
+    <label>表示期間</label>
+    <select id="graphRange" onchange="renderGraphs()">
+      <option value="14">直近2週間</option>
+      <option value="30">直近1ヶ月</option>
+      <option value="90">直近3ヶ月</option>
+      <option value="180">直近半年</option>
+      <option value="365">直近1年</option>
+      <option value="0">すべて</option>
+    </select>
+    <select id="graphAgg" onchange="renderGraphs()">
+      <option value="day">日別</option>
+      <option value="week">週別平均</option>
+      <option value="month">月別平均</option>
+    </select>
+  </div>
+  <div class="metric-grid" id="summaryMetrics"></div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-mood-smile" aria-hidden="true"></i> 気分の推移</div>
+    <div class="chart-wrap h220"><canvas id="moodChart" role="img" aria-label="気分の折れ線グラフ">気分データ</canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-chart-bar" aria-hidden="true"></i> 活動数</div>
+    <div class="chart-wrap h160"><canvas id="actChart" role="img" aria-label="活動数の棒グラフ">活動数データ</canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-moon" aria-hidden="true"></i> 睡眠時間</div>
+    <div class="chart-wrap h160"><canvas id="sleepChart" role="img" aria-label="睡眠時間の棒グラフ">睡眠時間データ</canvas></div>
+  </div>
+</div>
+
+<div class="section" id="sec-heatmap">
+  <div class="range-ctrl">
+    <label>年</label>
+    <select id="heatYear" onchange="renderHeatmaps()"></select>
+    <label style="margin-left:8px">表示項目</label>
+    <select id="heatMetric" onchange="renderHeatmaps()">
+      <option value="mood">気分</option>
+      <option value="act">活動数</option>
+      <option value="sleep">睡眠時間</option>
+      <option value="med">服薬率</option>
+    </select>
+  </div>
+  <div class="card">
+    <div class="card-title" id="heatTitle"><i class="ti ti-calendar" aria-hidden="true"></i> 年間ヒートマップ</div>
+    <div class="heatmap-wrap">
+      <div style="display:flex">
+        <div class="heatmap-day-labels">
+          <div class="heatmap-day-label"></div>
+          <div class="heatmap-day-label">月</div>
+          <div class="heatmap-day-label"></div>
+          <div class="heatmap-day-label">水</div>
+          <div class="heatmap-day-label"></div>
+          <div class="heatmap-day-label">金</div>
+          <div class="heatmap-day-label"></div>
+        </div>
+        <div>
+          <div class="heatmap-month-labels" id="heatMonthLabels"></div>
+          <div class="heatmap-grid" id="heatGrid"></div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:10px;font-size:11px;color:var(--color-text-secondary)" id="heatLegend"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-chart-bar" aria-hidden="true"></i> 月別集計</div>
+    <div class="chart-wrap h220"><canvas id="monthChart" role="img" aria-label="月別集計グラフ">月別データ</canvas></div>
+  </div>
+</div>
+
+<div class="section" id="sec-log">
+  <div class="range-ctrl">
+    <label>絞り込み</label>
+    <select id="logRange" onchange="renderLog()">
+      <option value="30">直近1ヶ月</option>
+      <option value="90">直近3ヶ月</option>
+      <option value="365">直近1年</option>
+      <option value="0">すべて</option>
+    </select>
+  </div>
+  <div class="log-list" id="logList"></div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+let records = JSON.parse(localStorage.getItem('selftrack_records')||'[]');
+let meds = JSON.parse(localStorage.getItem('selftrack_meds')||'["薬A","薬B"]');
+let medChecked = {};
+let actVal = 0;
+let charts = {};
+
+const moodEmojis={'-5':'😭','-4':'😢','-3':'😞','-2':'🙁','-1':'😕','0':'😐','1':'🙂','2':'😊','3':'😁','4':'😄','5':'🤩'};
+
+function init(){
+  document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+  renderMeds();
+  populateYearSelect();
+}
+
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',['record','graph','heatmap','log'][i]===t));
+  document.querySelectorAll('.section').forEach(el=>el.classList.remove('active'));
+  document.getElementById('sec-'+t).classList.add('active');
+  if(t==='graph') renderGraphs();
+  if(t==='heatmap') renderHeatmaps();
+  if(t==='log') renderLog();
+}
+
+function updateMood(){
+  const v=document.getElementById('moodSlider').value;
+  document.getElementById('moodVal').textContent=(v>0?'+':'')+v;
+  document.getElementById('moodEmoji').textContent=moodEmojis[v];
+  document.getElementById('moodVal').style.color=v>0?'#3b6d11':v<0?'#a32d2d':'var(--color-text-primary)';
+}
+
+function changeAct(d){actVal=Math.max(0,actVal+d);document.getElementById('actCount').textContent=actVal;}
+
+function renderMeds(){
+  document.getElementById('medGrid').innerHTML=meds.map((m,i)=>`
+    <div class="med-item${medChecked[i]?' checked':''}" onclick="toggleMed(${i})">
+      <div class="chk"><span class="med-chk-icon">✓</span></div>
+      <span class="med-name">${m}</span>
+    </div>`).join('');
+}
+function toggleMed(i){medChecked[i]=!medChecked[i];renderMeds();}
+function addMed(){
+  const inp=document.getElementById('newMedInput');
+  const v=inp.value.trim();if(!v)return;
+  meds.push(v);localStorage.setItem('selftrack_meds',JSON.stringify(meds));inp.value='';renderMeds();
+}
+
+function calcSleep(){
+  const s=document.getElementById('sleepTime').value,w=document.getElementById('wakeTime').value;
+  if(!s||!w)return null;
+  let [sh,sm]=s.split(':').map(Number),[wh,wm]=w.split(':').map(Number);
+  let m=(wh*60+wm)-(sh*60+sm);if(m<0)m+=1440;return m;
+}
+document.getElementById('sleepTime').addEventListener('input',updSleep);
+document.getElementById('wakeTime').addEventListener('input',updSleep);
+function updSleep(){
+  const m=calcSleep();
+  document.getElementById('sleepDisplay').textContent=m===null?'—':Math.floor(m/60)+'h '+(m%60)+'m';
+}
+
+function saveRecord(){
+  const sleepMins=calcSleep();
+  const mood=parseInt(document.getElementById('moodSlider').value);
+  const today=new Date();
+  const dateStr=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  records=records.filter(r=>r.dateKey!==dateStr);
+  records.unshift({
+    dateKey:dateStr,
+    date:today.toLocaleDateString('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit'}),
+    ts:Date.now(),sleep:sleepMins,mood,act:actVal,
+    meds:meds.map((m,i)=>({name:m,done:!!medChecked[i]}))
+  });
+  localStorage.setItem('selftrack_records',JSON.stringify(records));
+  populateYearSelect();
+  const msg=document.getElementById('saveMsg');
+  msg.textContent='✓ 保存しました';msg.style.opacity='1';
+  setTimeout(()=>msg.style.opacity='0',2000);
+}
+
+function resetForm(){
+  document.getElementById('sleepTime').value='';document.getElementById('wakeTime').value='';
+  document.getElementById('sleepDisplay').textContent='—';
+  document.getElementById('moodSlider').value=0;updateMood();
+  actVal=0;document.getElementById('actCount').textContent=0;
+  medChecked={};renderMeds();
+}
+
+function getFiltered(days){
+  if(!days||days==0) return [...records];
+  const cutoff=Date.now()-days*86400000;
+  return records.filter(r=>r.ts>=cutoff);
+}
+
+function aggregate(recs,agg){
+  if(agg==='day') return recs.map(r=>({label:r.dateKey?r.dateKey.slice(5):r.date.slice(5),mood:r.mood,act:r.act,sleep:r.sleep})).reverse();
+  const buckets={};
+  recs.forEach(r=>{
+    const d=new Date(r.ts);
+    let key;
+    if(agg==='week'){
+      const dow=d.getDay(),offset=dow===0?6:dow-1;
+      const mon=new Date(d);mon.setDate(d.getDate()-offset);
+      key=mon.getFullYear()+'-'+String(mon.getMonth()+1).padStart(2,'0')+'-'+String(mon.getDate()).padStart(2,'0');
+    } else {
+      key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    }
+    if(!buckets[key])buckets[key]={moods:[],acts:[],sleeps:[],label:key};
+    buckets[key].moods.push(r.mood);buckets[key].acts.push(r.act);if(r.sleep!=null)buckets[key].sleeps.push(r.sleep);
+  });
+  return Object.values(buckets).sort((a,b)=>a.label<b.label?-1:1).map(b=>({
+    label:agg==='week'?b.label.slice(5):b.label.slice(0,7),
+    mood:+(b.moods.reduce((s,v)=>s+v,0)/b.moods.length).toFixed(1),
+    act:+(b.acts.reduce((s,v)=>s+v,0)/b.acts.length).toFixed(1),
+    sleep:b.sleeps.length?+(b.sleeps.reduce((s,v)=>s+v,0)/b.sleeps.length).toFixed(0):null
+  }));
+}
+
+function destroyChart(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+const isDark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
+const gridC=()=>isDark()?'rgba(255,255,255,.1)':'rgba(0,0,0,.08)';
+const tickC=()=>isDark()?'#aaa':'#888';
+
+function renderGraphs(){
+  const days=parseInt(document.getElementById('graphRange').value);
+  const agg=document.getElementById('graphAgg').value;
+  const recs=getFiltered(days);
+  const pts=aggregate(recs,agg);
+  const labels=pts.map(p=>p.label);
+  const moods=pts.map(p=>p.mood);
+  const acts=pts.map(p=>p.act);
+  const sleeps=pts.map(p=>p.sleep!=null?+(p.sleep/60).toFixed(1):null);
+
+  const all=records;
+  const avgM=all.length?+(all.reduce((s,r)=>s+r.mood,0)/all.length).toFixed(1):0;
+  const slAll=all.filter(r=>r.sleep!=null);
+  const avgS=slAll.length?+(slAll.reduce((s,r)=>s+r.sleep,0)/slAll.length/60).toFixed(1):0;
+  const avgA=all.length?+(all.reduce((s,r)=>s+r.act,0)/all.length).toFixed(1):0;
+  const medDone=all.filter(r=>r.meds&&r.meds.some(m=>m.done)).length;
+  const medRate=all.length?Math.round(medDone/all.length*100):0;
+  document.getElementById('summaryMetrics').innerHTML=`
+    <div class="metric"><div class="metric-num">${all.length}</div><div class="metric-lbl">総記録日数</div></div>
+    <div class="metric"><div class="metric-num" style="color:${avgM>=0?'#3b6d11':'#a32d2d'}">${avgM>0?'+':''}${avgM}</div><div class="metric-lbl">平均気分</div></div>
+    <div class="metric"><div class="metric-num">${avgS}</div><div class="metric-lbl">平均睡眠(h)</div></div>
+    <div class="metric"><div class="metric-num">${medRate}%</div><div class="metric-lbl">服薬率</div></div>`;
+
+  destroyChart('mood');
+  charts['mood']=new Chart(document.getElementById('moodChart'),{
+    type:'line',data:{labels,datasets:[{label:'気分',data:moods,borderColor:'#3266ad',backgroundColor:'rgba(50,102,173,.1)',
+      pointBackgroundColor:moods.map(v=>v>0?'#639922':v<0?'#e24b4a':'#888780'),
+      pointRadius:labels.length>60?2:4,tension:0.35,fill:true}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{min:-5,max:5,grid:{color:gridC()},ticks:{color:tickC(),stepSize:1,callback:v=>(v>0?'+':'')+v}},
+              x:{grid:{color:gridC()},ticks:{color:tickC(),maxRotation:45,autoSkip:true,maxTicksLimit:24}}}}
+  });
+  destroyChart('act');
+  charts['act']=new Chart(document.getElementById('actChart'),{
+    type:'bar',data:{labels,datasets:[{label:'活動数',data:acts,backgroundColor:'rgba(30,158,117,.6)',borderColor:'#1d9e75',borderWidth:1}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{min:0,grid:{color:gridC()},ticks:{color:tickC(),stepSize:1}},x:{grid:{display:false},ticks:{color:tickC(),maxRotation:45,autoSkip:true,maxTicksLimit:24}}}}
+  });
+  destroyChart('sleep');
+  charts['sleep']=new Chart(document.getElementById('sleepChart'),{
+    type:'bar',data:{labels,datasets:[{label:'睡眠(h)',data:sleeps,backgroundColor:'rgba(83,74,183,.5)',borderColor:'#534ab7',borderWidth:1}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{min:0,grid:{color:gridC()},ticks:{color:tickC(),callback:v=>v+'h'}},x:{grid:{display:false},ticks:{color:tickC(),maxRotation:45,autoSkip:true,maxTicksLimit:24}}}}
+  });
+}
+
+function populateYearSelect(){
+  const sel=document.getElementById('heatYear');
+  const years=[...new Set(records.map(r=>r.dateKey?r.dateKey.slice(0,4):r.date.slice(0,4)))].sort().reverse();
+  const curYear=new Date().getFullYear().toString();
+  if(!years.includes(curYear))years.unshift(curYear);
+  const prev=sel.value;
+  sel.innerHTML=years.map(y=>`<option value="${y}"${y===prev?'selected':''}>${y}年</option>`).join('');
+  if(!sel.value)sel.value=curYear;
+}
+
+function renderHeatmaps(){
+  const year=document.getElementById('heatYear').value;
+  const metric=document.getElementById('heatMetric').value;
+  const metricLabels={mood:'気分',act:'活動数',sleep:'睡眠時間',med:'服薬率'};
+  document.getElementById('heatTitle').innerHTML=`<i class="ti ti-calendar" aria-hidden="true"></i> ${year}年 年間ヒートマップ（${metricLabels[metric]}）`;
+
+  const byDate={};
+  records.forEach(r=>{
+    const dk=r.dateKey||(r.date?r.date.replace(/\//g,'-'):'');
+    if(dk.startsWith(year))byDate[dk]=r;
+  });
+
+  const startDate=new Date(year+'-01-01');
+  const endDate=new Date(year+'-12-31');
+  const startDow=startDate.getDay()===0?6:startDate.getDay()-1;
+
+  const allVals=Object.values(byDate).map(r=>metric==='mood'?r.mood:metric==='act'?r.act:metric==='sleep'?r.sleep/60:r.meds?r.meds.filter(m=>m.done).length/Math.max(1,r.meds.length)*100:null).filter(v=>v!=null);
+  const minV=allVals.length?Math.min(...allVals):0;
+  const maxV=allVals.length?Math.max(...allVals):1;
+
+  function getColor(v,metric){
+    if(v==null)return isDark()?'rgba(255,255,255,.06)':'rgba(0,0,0,.06)';
+    let t;
+    if(metric==='mood'){t=(v+5)/10;}
+    else{t=maxV===minV?0.5:(v-minV)/(maxV-minV);}
+    if(metric==='mood'){
+      if(v<0){const neg=(v+5)/5;return isDark()?`rgba(226,75,74,${0.2+neg*0.7})`:`rgba(226,75,74,${0.15+neg*0.7})`;}
+      if(v>0){return isDark()?`rgba(99,153,34,${0.2+t*0.7})`:`rgba(99,153,34,${0.15+t*0.7})`;}
+      return isDark()?'rgba(150,150,150,.3)':'rgba(150,150,150,.25)';
+    }
+    if(metric==='act'||metric==='sleep'){return isDark()?`rgba(50,102,173,${0.15+t*0.8})`:`rgba(50,102,173,${0.1+t*0.8})`;}
+    return isDark()?`rgba(30,158,117,${0.15+t*0.8})`:`rgba(30,158,117,${0.1+t*0.8})`;
+  }
+
+  const weeks=[];let week=new Array(startDow).fill(null);
+  const monthFirstWeek=new Array(12).fill(-1);
+  let d=new Date(startDate);let wi=0;
+  while(d<=endDate){
+    const dk=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const rec=byDate[dk];
+    let val=null;
+    if(rec){
+      if(metric==='mood')val=rec.mood;
+      else if(metric==='act')val=rec.act;
+      else if(metric==='sleep')val=rec.sleep!=null?+(rec.sleep/60).toFixed(1):null;
+      else val=rec.meds?+(rec.meds.filter(m=>m.done).length/Math.max(1,rec.meds.length)*100).toFixed(0):null;
+    }
+    const dow=d.getDay()===0?6:d.getDay()-1;
+    if(dow===0&&week.length>0&&week.some(x=>x!==null)){weeks.push(week);wi++;week=[];}
+    if(dow===0&&monthFirstWeek[d.getMonth()]<0)monthFirstWeek[d.getMonth()]=wi;
+    week.push({val,title:dk+(val!=null?'\n'+val:'（記録なし）')});
+    d.setDate(d.getDate()+1);
+  }
+  while(week.length<7)week.push(null);
+  weeks.push(week);
+
+  const grid=document.getElementById('heatGrid');
+  grid.innerHTML=weeks.map(w=>`<div class="heatmap-col">${w.map(c=>c===null?`<div class="heatmap-cell"></div>`:`<div class="heatmap-cell" style="background:${getColor(c.val,metric)}" title="${c.title}"></div>`).join('')}</div>`).join('');
+
+  const monthNames=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  const mLabels=document.getElementById('heatMonthLabels');
+  mLabels.innerHTML='';
+  monthFirstWeek.forEach((wi,mi)=>{
+    if(wi<0)return;
+    const span=document.createElement('span');
+    span.style.cssText=`display:inline-block;width:${17*(mi<11?monthFirstWeek[mi+1]-wi||4:weeks.length-wi)}px;overflow:hidden;white-space:nowrap;font-size:10px;color:var(--color-text-secondary)`;
+    span.textContent=monthNames[mi];
+    mLabels.appendChild(span);
+  });
+
+  const leg=document.getElementById('heatLegend');
+  if(metric==='mood'){
+    leg.innerHTML='<span>低</span>'+[...Array(5)].map((_,i)=>`<span style="width:14px;height:14px;border-radius:2px;background:rgba(226,75,74,${0.2+i*0.18});display:inline-block"></span>`).join('')+
+    [...Array(5)].map((_,i)=>`<span style="width:14px;height:14px;border-radius:2px;background:rgba(99,153,34,${0.2+i*0.18});display:inline-block"></span>`).join('')+'<span>高</span>';
+  } else {
+    const c=metric==='med'?[30,158,117]:metric==='sleep'||metric==='act'?[50,102,173]:[50,102,173];
+    leg.innerHTML='<span>少</span>'+[...Array(6)].map((_,i)=>`<span style="width:14px;height:14px;border-radius:2px;background:rgba(${c.join(',')},${0.1+i*0.15});display:inline-block"></span>`).join('')+'<span>多</span>';
+  }
+
+  const monthlyData=Array.from({length:12},(_,mi)=>{
+    const recs=Object.values(byDate).filter(r=>{const dk=r.dateKey||'';return parseInt(dk.slice(5,7))-1===mi;});
+    if(!recs.length)return null;
+    if(metric==='mood')return +(recs.reduce((s,r)=>s+r.mood,0)/recs.length).toFixed(1);
+    if(metric==='act')return +(recs.reduce((s,r)=>s+r.act,0)/recs.length).toFixed(1);
+    if(metric==='sleep'){const s=recs.filter(r=>r.sleep!=null);return s.length?+(s.reduce((a,r)=>a+r.sleep,0)/s.length/60).toFixed(1):null;}
+    if(metric==='med'){const m=recs.filter(r=>r.meds);return m.length?+(m.reduce((s,r)=>s+r.meds.filter(x=>x.done).length/Math.max(1,r.meds.length)*100,0)/m.length).toFixed(0):null;}
+    return null;
+  });
+
+  const bgs=monthlyData.map(v=>{
+    if(v==null)return 'rgba(150,150,150,.1)';
+    if(metric==='mood')return v>0?'rgba(99,153,34,.55)':v<0?'rgba(226,75,74,.55)':'rgba(150,150,150,.3)';
+    if(metric==='med')return'rgba(30,158,117,.6)';
+    return 'rgba(50,102,173,.6)';
+  });
+
+  destroyChart('month');
+  charts['month']=new Chart(document.getElementById('monthChart'),{
+    type:'bar',
+    data:{labels:monthNames,datasets:[{label:metricLabels[metric],data:monthlyData,backgroundColor:bgs,borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{
+        y:{grid:{color:gridC()},ticks:{color:tickC(),callback:v=>metric==='sleep'?v+'h':metric==='mood'?(v>0?'+':'')+v:metric==='med'?v+'%':v},
+          ...(metric==='mood'?{min:-5,max:5}:{})},
+        x:{grid:{display:false},ticks:{color:tickC()}}
+      }}
+  });
+}
+
+function renderLog(){
+  const days=parseInt(document.getElementById('logRange').value);
+  const recs=getFiltered(days);
+  const el=document.getElementById('logList');
+  if(!recs.length){el.innerHTML='<div style="text-align:center;padding:2rem;color:var(--color-text-secondary);font-size:13px">まだ記録がありません</div>';return;}
+  el.innerHTML=recs.map(r=>{
+    const mc=r.mood>0?'mood-pos':r.mood<0?'mood-neg':'';
+    const sl=r.sleep!=null?Math.floor(r.sleep/60)+'h'+(r.sleep%60)+'m':'—';
+    const doneM=r.meds?r.meds.filter(m=>m.done).map(m=>`<span class="pill" style="background:var(--color-background-success);color:var(--color-text-success)">💊 ${m.name}</span>`).join(''):'';
+    return`<div class="log-item">
+      <div class="log-date">${r.date}</div>
+      <div class="log-pills">
+        <span class="pill">💤 ${sl}</span>
+        <span class="pill ${mc}">気分 ${r.mood>0?'+':''}${r.mood}</span>
+        <span class="pill">🏃 ${r.act}回</span>
+        ${doneM}
+      </div></div>`;
+  }).join('');
+}
+
+updateMood();init();
+</script>
